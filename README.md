@@ -166,3 +166,123 @@ echo "Test email body" | mail -s "Test Subject" user@example.com
 ```bash
 ls /home/rahul/Maildir/new/
 ```
+# RHEL 9 – Apache HTTPD Virtual Host Configuration
+
+## Step 1: Install Apache HTTPD
+```bash
+dnf install httpd -y
+```
+
+## Step 2: Start and Enable Apache Service
+```bash
+systemctl enable --now httpd
+```
+
+## Step 3: Create Website Directories
+```bash
+mkdir -p /var/www/site1
+mkdir -p /var/www/site2
+```
+
+## Step 4: Create Website Files
+
+For Website 1:
+```bash
+vi /var/www/site1/index.html
+```
+
+Add:
+```html
+<h1>Welcome to Website 1</h1>
+```
+
+For Website 2:
+```bash
+vi /var/www/site2/index.html
+```
+
+Add:
+```html
+<h1>Welcome to Website 2</h1>
+```
+
+## Step 5: Set Permissions
+```bash
+chmod -R 755 /var/www/site1
+chmod -R 755 /var/www/site2
+```
+
+## Step 6: Create Virtual Host Configuration Directory
+```bash
+mkdir -p /etc/httpd/conf.d
+```
+
+## Step 7: Configure Virtual Hosts
+```bash
+vi /etc/httpd/conf.d/vhost.conf
+```
+
+Add the following configuration:
+
+```apache
+<VirtualHost *:80>
+    ServerName site1.local
+    DocumentRoot /var/www/site1
+
+    <Directory /var/www/site1>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+
+<VirtualHost *:80>
+    ServerName site2.local
+    DocumentRoot /var/www/site2
+
+    <Directory /var/www/site2>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+## Step 8: Configure SELinux Permissions
+```bash
+semanage fcontext -a -t httpd_sys_content_t "/var/www/site1(/.*)?"
+semanage fcontext -a -t httpd_sys_content_t "/var/www/site2(/.*)?"
+restorecon -Rv /var/www/site1
+restorecon -Rv /var/www/site2
+```
+
+## Step 9: Configure Firewall
+```bash
+firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+```
+
+## Step 10: Check Apache Configuration
+```bash
+httpd -t
+```
+
+## Step 11: Restart Apache
+```bash
+systemctl restart httpd
+```
+
+## Step 12: Configure Client Hosts File
+
+On the client machine, edit the hosts file and add:
+
+```text
+SERVER_IP site1.local
+SERVER_IP site2.local
+```
+
+For Linux:
+```bash
+vi /etc/hosts
+```
+
+
+
