@@ -61,4 +61,108 @@ su - subha
 dd if=/dev/zero of=/quota/testfile bs=1M count=2048
 ```
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+# RHEL 9 – Mail Server Configuration
 
+## Step 1: Install Required Packages
+
+```bash
+dnf install postfix dovecot s-nail -y
+```
+
+## Step 2: Configure Hostname
+
+```bash
+hostnamectl set-hostname mail.india.local
+```
+
+```bash
+vi /etc/hosts
+```
+
+Add:
+
+```text
+192.168.10.10 mail.india.local mail
+```
+
+## Step 3: Configure Postfix
+
+```bash
+vi /etc/postfix/main.cf
+```
+
+Add or update the following parameters:
+
+```ini
+myhostname = mail.india.local
+mydomain = india.local
+myorigin = $mydomain
+inet_interfaces = all
+inet_protocols = ipv4
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+mynetworks = 127.0.0.0/8
+home_mailbox = Maildir/
+```
+
+## Step 4: Configure Dovecot
+
+```bash
+vi /etc/dovecot/dovecot.conf
+```
+
+Set:
+
+```ini
+protocols = imap pop3
+```
+
+Open:
+
+```bash
+vi /etc/dovecot/conf.d/10-mail.conf
+```
+
+Set:
+
+```ini
+mail_location = maildir:~/Maildir
+```
+
+## Step 5: Create Email Users
+
+```bash
+useradd subha
+passwd subha
+
+useradd rahul
+passwd rahul
+```
+
+## Step 6: Start and Enable Services
+
+```bash
+systemctl enable --now postfix
+systemctl enable --now dovecot
+```
+
+## Step 7: Configure Firewall
+
+```bash
+firewall-cmd --permanent --add-service=smtp
+firewall-cmd --permanent --add-service=imap
+firewall-cmd --permanent --add-service=pop3
+firewall-cmd --reload
+```
+
+## Step 8: Send Test Email
+
+```bash
+echo "Hello Rahul, testing mail server" | s-nail -s "Test Mail" rahul@india.local
+echo "Test email body" | mail -s "Test Subject" user@example.com
+```
+
+## Step 9: Check Received Email
+
+```bash
+ls /home/rahul/Maildir/new/
+```
