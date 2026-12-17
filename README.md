@@ -283,6 +283,139 @@ For Linux:
 ```bash
 vi /etc/hosts
 ```
+# NFS Server and Client Configuration (RHEL 9)
+
+## Part 1: NFS Server Configuration
+
+### Step 1: Install NFS Packages
+```bash
+dnf install nfs-utils -y
+```
+
+### Step 2: Create Shared Directory
+```bash
+mkdir /nfsdata
+```
+
+### Step 3: Set Directory Permissions
+```bash
+chmod 777 /nfsdata
+```
+
+### Step 4: Create Test File
+```bash
+echo "Hello from NFS Server" > /nfsdata/test.txt
+```
+
+### Step 5: Configure NFS Exports
+```bash
+vim /etc/exports
+```
+
+Add the following line:
+```bash
+/nfsdata clientip(rw,sync,no_root_squash)
+```
+
+### Step 6: Export Shared Directory
+```bash
+exportfs -rav
+```
+
+### Step 7: Start and Enable NFS Service
+```bash
+systemctl enable --now nfs-server
+```
+
+### Step 8: Configure Firewall
+```bash
+firewall-cmd --permanent --add-service=nfs
+firewall-cmd --permanent --add-service=mountd
+firewall-cmd --permanent --add-service=rpc-bind
+firewall-cmd --reload
+```
+
+### Step 9: Verify NFS Export
+```bash
+exportfs -v
+```
+
+---
+
+## Part 2: NFS Client Configuration
+
+### Step 1: Install NFS Packages
+```bash
+dnf install nfs-utils -y
+```
+
+### Step 2: Check Available NFS Shares
+```bash
+showmount -e SERVER_IP
+```
+
+### Step 3: Create Mount Directory
+```bash
+mkdir /mnt/nfs
+```
+
+### Step 4: Mount NFS Shared Directory
+```bash
+mount SERVER_IP:/nfsdata /mnt/nfs
+```
+
+### Step 5: Verify Mount
+```bash
+df -h
+ls /mnt/nfs
+```
+
+### Step 6: Test NFS Sharing
+```bash
+echo "Hello from NFS Client" > /mnt/nfs/client.txt
+```
+
+Verify the file on the NFS server:
+```bash
+ls /nfsdata
+```
+
+---
+
+## Part 3: Permanent NFS Mount (Optional)
+
+### Step 1: Edit Fstab
+```bash
+vim /etc/fstab
+```
+
+Add:
+```bash
+SERVER_IP:/nfsdata  /mnt/nfs  nfs  defaults,_netdev  0  0
+```
+
+### Step 2: Test Configuration
+```bash
+mount -a
+```
+
+---
+
+## Part 4: Verification Commands
+
+### On NFS Server
+```bash
+systemctl status nfs-server
+exportfs -v
+ls /nfsdata
+```
+
+### On NFS Client
+```bash
+showmount -e SERVER_IP
+df -h
+ls /mnt/nfs
+```
 
 
 
