@@ -1,5 +1,16 @@
 # linux
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+[BaseOS]
+name=BaseOS Repository
+baseurl=file:///dvd/BaseOS
+enabled=1
+gpgcheck=0
+
+[AppStream]
+name=AppStream Repository
+baseurl=file:///dvd/AppStream
+enabled=1
+gpgcheck=0
 # RHEL 9 – Disk Quota Configuration
 
 ## Commands
