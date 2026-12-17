@@ -474,7 +474,87 @@ smbclient -L localhost -U smbuser
 # Access Samba shared directory
 smbclient //SERVER_IP/smbadata -U smbuser
 ```
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# RHEL 9 – DNS Server Configuration
 
+## Commands
+
+```bash
+# Install DNS packages
+dnf install bind bind-utils -y
+
+# Set hostname
+hostnamectl set-hostname srv1.tata.com
+
+# Configure hosts file
+vi /etc/hosts
+192.168.10.10 srv1.tata.com
+
+# Configure DNS
+vi /etc/resolv.conf
+nameserver 192.168.10.10
+
+# Open DNS configuration
+vi /etc/named.conf
+
+# Line 11: Add server IP
+# Line 12: Comment out
+# Line 19: Add allow-query
+allow-query { any; };
+
+# Open zone configuration
+vi /etc/named.rfc1912.zones
+
+# Add forward zone
+zone "tata.com" IN {
+    type master;
+    file "forward.zone";
+};
+
+# Add reverse zone
+zone "10.168.192.in-addr.arpa" IN {
+    type master;
+    file "reverse.zone";
+};
+
+# Go to named directory
+cd /var/named
+
+# Create forward zone file
+cp named.localhost forward.zone
+vi forward.zone
+
+# Add records
+@ IN SOA srv1.tata.com. root.tata.com. (
+2026121701 3600 1800 604800 86400 )
+@ IN NS srv1.tata.com.
+srv1 IN A 192.168.10.10
+
+# Create reverse zone file
+cp named.loopback reverse.zone
+vi reverse.zone
+
+# Add records
+@ IN SOA srv1.tata.com. root.tata.com. (
+2026121701 3600 1800 604800 86400 )
+@ IN NS srv1.tata.com.
+10 IN PTR srv1.tata.com.
+
+# Start DNS service
+systemctl enable --now named
+
+# Configure firewall
+firewall-cmd --permanent --add-service=dns
+firewall-cmd --reload
+
+# Restart DNS service
+systemctl restart named
+
+# Test DNS
+nslookup srv1.tata.com
+nslookup 192.168.10.10
+```
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
