@@ -418,6 +418,63 @@ showmount -e SERVER_IP
 df -h
 ls /mnt/nfs
 ```
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# RHEL 9 – Samba Server Configuration
+
+## Commands
+
+```bash
+# Install Samba packages
+dnf install samba* -y
+
+# Enable Samba service
+systemctl enable --now smb
+
+# Configure firewall
+firewall-cmd --permanent --add-service=samba
+firewall-cmd --reload
+
+# Create Samba user
+useradd smbuser
+passwd smbuser
+
+# Add user to Samba database
+smbpasswd -a smbuser
+
+# Create shared directory
+mkdir /share
+
+# Set directory permissions
+chmod 777 /share
+
+# Configure SELinux context
+chcon -t samba_share_t /share
+
+# Open Samba configuration file
+vim /etc/samba/smb.conf
+
+# Add the following configuration at the end
+[smbadata]
+comment = smbdata
+path = /share
+writable = yes
+browsable = yes
+guest ok = no
+valid users = smbuser
+
+# Restart Samba service
+systemctl restart smb
+
+# Verify Samba configuration
+testparm
+
+# List available Samba shares
+smbclient -L localhost -U smbuser
+
+# Access Samba shared directory
+smbclient //SERVER_IP/smbadata -U smbuser
+```
+
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
